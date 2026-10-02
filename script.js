@@ -177,35 +177,91 @@ function updateCartBadge() {
 
 function renderCart() {
     const cartTable = document.querySelector('#cart table');
-    if (!cartTable) return;
+    const cartSection = document.querySelector('#cart');
+    if (!cartSection) return;
     
-    const tbody = cartTable.querySelector('tbody');
-    if (!tbody) return;
+    // Remove existing mobile view if any
+    const existingMobileView = cartSection.querySelector('.cart-mobile-view');
+    if (existingMobileView) {
+        existingMobileView.remove();
+    }
     
     if (cart.length === 0) {
-        tbody.innerHTML = `
-            <tr>
-                <td colspan="6" style="text-align: center; padding: 40px;">
-                    <p>Your cart is empty!</p>
-                    <a href="shop.html" class="normal" style="display: inline-block; margin-top: 20px;">Continue Shopping</a>
-                </td>
-            </tr>
+        if (cartTable) {
+            const tbody = cartTable.querySelector('tbody');
+            if (tbody) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 40px;">
+                            <p>Your cart is empty!</p>
+                            <a href="shop.html" class="normal" style="display: inline-block; margin-top: 20px;">Continue Shopping</a>
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+        
+        // Mobile empty view
+        const mobileEmptyView = document.createElement('div');
+        mobileEmptyView.className = 'cart-mobile-view';
+        mobileEmptyView.innerHTML = `
+            <div style="text-align: center; padding: 40px;">
+                <p>Your cart is empty!</p>
+                <a href="shop.html" class="normal" style="display: inline-block; margin-top: 20px;">Continue Shopping</a>
+            </div>
         `;
+        cartSection.appendChild(mobileEmptyView);
         updateCartSummary();
         return;
     }
     
-    tbody.innerHTML = cart.map((item, index) => `
-        <tr>
-            <td><a href="#" onclick="removeFromCart(${index}); return false;"><i class="fa fa-times-circle"></i></a></td>
-            <td><img src="${item.image}" alt="${item.name}"></td>
-            <td>${item.name}<br><small>Brand: ${item.brand}</small><br><small>Size: ${item.size || 'M'}</small></td>
-            <td>Rs.${item.price.toLocaleString()}</td>
-            <td><input type="number" value="${item.quantity}" min="1" onchange="updateCartQuantity(${index}, parseInt(this.value))"></td>
-            <td>Rs.${(item.price * item.quantity).toLocaleString()}</td>
-        </tr>
+    // Desktop table view
+    if (cartTable) {
+        const tbody = cartTable.querySelector('tbody');
+        if (tbody) {
+            tbody.innerHTML = cart.map((item, index) => `
+                <tr>
+                    <td><a href="#" onclick="removeFromCart(${index}); return false;"><i class="fa fa-times-circle"></i></a></td>
+                    <td><img src="${item.image}" alt="${item.name}"></td>
+                    <td>${item.name}<br><small>Brand: ${item.brand}</small><br><small>Size: ${item.size || 'M'}</small></td>
+                    <td>Rs.${item.price.toLocaleString()}</td>
+                    <td><input type="number" value="${item.quantity}" min="1" onchange="updateCartQuantity(${index}, parseInt(this.value))"></td>
+                    <td>Rs.${(item.price * item.quantity).toLocaleString()}</td>
+                </tr>
+            `).join('');
+        }
+    }
+    
+    // Mobile vertical card view
+    const mobileView = document.createElement('div');
+    mobileView.className = 'cart-mobile-view';
+    mobileView.innerHTML = cart.map((item, index) => `
+        <div class="cart-item-mobile">
+            <div class="cart-item-mobile-header">
+                <img src="${item.image}" alt="${item.name}" class="cart-item-mobile-image">
+                <div class="cart-item-mobile-info">
+                    <h5>${item.name}</h5>
+                    <div class="brand">Brand: ${item.brand}</div>
+                    <div class="size">Size: ${item.size || 'M'}</div>
+                </div>
+                <a href="#" onclick="removeFromCart(${index}); return false;" class="cart-item-mobile-remove">
+                    <i class="fa fa-times-circle"></i>
+                </a>
+            </div>
+            <div class="cart-item-mobile-details">
+                <div>
+                    <div class="cart-item-mobile-price">Rs.${item.price.toLocaleString()}</div>
+                    <div class="cart-item-mobile-subtotal">Subtotal: Rs.${(item.price * item.quantity).toLocaleString()}</div>
+                </div>
+                <div class="cart-item-mobile-quantity">
+                    <label>Qty:</label>
+                    <input type="number" value="${item.quantity}" min="1" onchange="updateCartQuantity(${index}, parseInt(this.value))">
+                </div>
+            </div>
+        </div>
     `).join('');
     
+    cartSection.appendChild(mobileView);
     updateCartSummary();
 }
 

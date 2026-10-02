@@ -151,3 +151,4 @@ Once images are compressed:
 2. Commit the compressed images
 3. Push to GitHub
 
+
